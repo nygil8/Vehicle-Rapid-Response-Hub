@@ -1,0 +1,52 @@
+#bg{
+    margin: 0px;
+    padding: 0px;
+    background-color: rgb(82, 120, 138);
+}
+
+
+
+
+
+#title_img{
+    height: 100px;
+    width: auto;
+}
+
+#login_head{
+    font-size: 20px;
+    font-weight: bold;
+    color: chartreuse;
+}
+
+#login{
+        background-color: aqua;
+      /*  width: 100px;
+        height: 100px;*/
+
+        padding: 10px;
+        margin: 20px;
+        border: 100px;
+        border-color: darkred;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+}
+#login_form{
+    width: 100px;
+    height: 100px;
+}
+#role{
+    border-color: darkred;
+    border-radius: 10%;
+}
+#user_id{
+    border-color: darkred;
+    border-radius: 10%;
+}
+#password{
+    border-color: darkred;
+    border-style: solid;
+    box-shadow: inset;
+
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigation Bar</title>
+ 
+
+    <style>
+
+/* Reset default styles */
+body, h1, ul, li, a, button {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+/* Body styles */
+body {
+    font-family: Arial, sans-serif;
+}
+
+/* Navigation bar container */
+#nav {
+    width: 100%;
+    background-color: #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    position: fixed;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Logo and title styles */
+#nav1 {
+    display: flex;
+    align-items: center;
+}
+
+#h1, #h2 {
+    color: #fff;
+    font-size: 24px;
+    margin-right: 5px;
+}
+
+#img {
+    width: 40px;
+    height: 40px;
+}
+
+/* Navigation links */
+#nav2 ul {
+    display: flex;
+    align-items: center;
+}
+
+#nav2 ul li {
+    margin: 0 10px;
+}
+
+#nav2 ul li a button {
+    background-color: transparent;
+    color: #fff;
+    border: 2px solid transparent;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+#nav2 ul li a button:hover {
+    background-color: #555;
+    border-color: #fff;
+}
+
+#nav2 ul li a button:focus {
+    outline: none;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+    #nav {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    #nav1 {
+        margin-bottom: 10px;
+    }
+
+    #nav2 ul {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    #nav2 ul li {
+        width: 100%;
+        text-align: center;
+        margin: 5px 0;
+    }
+}
+
+
+    </style>
+</head>
+<body>
+    <div id="nav">
+        <div id="nav1">
+            <h1 id="h1">VR</h1>
+            <h1 id="h2">HUB</h1>
+            <img id="img" src="images/3388005.png" alt="Logo">
+        </div>
+        <div id="nav2">
+            <ul>
+                <li><a href="index.php"><button>Home</button></a></li>
+                <li><a href="about.php"><button>About</button></a></li>
+                <li><a href="service.php"><button>Services</button></a></li>
+                <li><a href="contact.php"><button>Contact Us</button></a></li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>

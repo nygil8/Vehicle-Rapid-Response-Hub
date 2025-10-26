@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request Form</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container_box {
+            max-width: 700px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h2 {
+            font-family: 'Times New Roman', Times, serif;
+            color: #ff9800;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        select {
+            width: 48%;
+            padding: 10px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            border: 1px solid #333;
+            border-radius: 4px;
+            box-sizing: border-box;
+            background-color: #2c2c2c;
+            color: #e0e0e0;
+        }
+
+        input::placeholder,
+        select::placeholder {
+            color: #ff9800;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #fb8c00;
+        }
+
+        button:focus {
+            outline: none;
+        }
+
+        .get-location-btn {
+            background-color: #03a9f4;
+            margin-bottom: 10px;
+        }
+
+        .get-location-btn:hover {
+            background-color: #039be5;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error {
+            color: #f44336;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .location-info {
+            margin-top: 20px;
+            color: #ff9800;
+        }
+    </style>
+</head>
+<body>
+    <?php include('nav.php'); ?>
+    <div class="container_box">
+        <center>
+            <h2>Request Form</h2>
+        </center>
+        <form id="requestForm" action="submit.php" method="post" novalidate>
+            <div class="form-group">
+                <input type="text" id="name" name="name" placeholder="Name" required pattern="[A-Za-z\s]{2,50}"
+                    title="Name should contain only letters and spaces, between 2 and 50 characters.">
+                <span class="error hidden" id="nameError">Please enter a valid name (2-50 characters, letters and spaces only).</span>
+            </div>
+            <div class="form-group">
+                <input type="text" id="mob" name="mob" placeholder="Mobile No" required pattern="\d{10}"
+                    title="Mobile number should be 10 digits.">
+                <span class="error hidden" id="mobError">Please enter a valid mobile number (10 digits).</span>
+            </div>
+            <div class="form-group">
+                <input type="email" id="email" name="email" placeholder="Email" required>
+                <span class="error hidden" id="emailError">Please enter a valid email address.</span>
+            </div>
+            <div class="form-group">
+                <select id="locality" name="locality" required>
+                    <option value="" disabled selected>Select Locality</option>
+                    <option value="kattappana">Kattappana</option>
+                    <option value="nedumkandam">Nedumkandam</option>
+                    <option value="erattayar">Erattayar</option>
+                    <option value="vettikuzhakavala">Vettikuzhakavala</option>
+                    <option value="thookkupalam">Thookkupalam</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <select id="service" name="service" required onchange="handleServiceChange()">
+                    <option value="" disabled selected>Select Service</option>
+                    <option value="ba">Breakdown Assistance</option>
+                    <option value="ft">Flat Tyres</option>
+                    <option value="del">Fuel Delivery</option>
+                    <option value="tr">Tow Trucking</option>
+                </select>
+            </div>
+            <div class="form-group hidden" id="vehicleTypeGroup">
+                <select id="vehicleType" name="vehicleType" required>
+                    <option value="" disabled selected>Select Vehicle Type</option>
+                    <option value="two">Two-wheeler</option>
+                    <option value="three">Three-wheeler</option>
+                    <option value="four">Four-wheeler</option>
+                </select>
+            </div>
+            <div class="form-group hidden" id="fuelTypeGroup">
+                <input type="text" id="fuelType" name="fuelType" placeholder="Fuel Type">
+            </div>
+            <div class="form-group">
+                <select id="shopType" name="shopType" required>
+                    <option value="" disabled selected>Select Shop</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <input type="text" id="des" name="des" placeholder="Description">
+            </div>
+            <button type="button" class="get-location-btn" onclick="fetchLocation()">Get Live Location</button>
+            <button type="submit" name="submit">Submit</button>
+        </form>
+        <div class="location-info" id="locationInfo"></div>
+        <div class="location-info hidden" id="sqlQuery"></div>
+    </div>
+
+    <script>
+        const shops = [
+            { type: 'authorized', name: 'Authorized Shop 1', services: ['ba', 'ft'], vehicles: ['two', 'four'], locality: 'Kattappana' },
+            { type: 'authorized', name: 'Authorized Shop 2', services: ['del'], vehicles: ['three'], locality: 'Nedumkandam' },
+            { type: 'unauthorized', name: 'Unauthorized Shop 1', services: ['ba', 'tr'], vehicles: ['two', 'three'], locality: 'Erattayar' },
+            { type: 'unauthorized', name: 'Unauthorized Shop 2', services: ['ba', 'tr'], vehicles: ['two', 'three'], locality: 'Vettikuzhakavala' },
+            { type: 'unauthorized', name: 'Unauthorized Shop 3', services: ['ba', 'tr'], vehicles: ['two', 'three'], locality: 'Thookkupalam' },
+            // Add more shops here
+        ];
+
+        function fetchLocation() {
+            // Example API endpoint for BigData location service
+            const apiEndpoint = `https://api-bdc.net/data/network-by-ip?ip=2409:40f3:1b:5b81:e484:b7ff:fe7e:fc6&localityLanguage=en&key=bdc_baac0a723028404eba2f202e4480051c`;
+
+            // Fetch live location data from the API
+            fetch(apiEndpoint)
+                .then(response => response.json())
+                .then(data => {
+                    const lat = data.location.latitude;
+                    const lon = data.location.longitude;
+                    const locationInfo = document.getElementById('locationInfo');
+                    const sqlQueryDiv = document.getElementById('sqlQuery');
+                    const sqlQuery = `INSERT INTO locations (latitude, longitude) VALUES (${lat}, ${lon});`;
+
+                    locationInfo.innerHTML = `Latitude: ${lat}, Longitude: ${lon}`;
+                    sqlQueryDiv.innerHTML = `SQL Query: ${sqlQuery}`;
+                    sqlQueryDiv.classList.remove('hidden');
+                })
+                .catch(error => {
+                    alert("Error fetching live location data: " + error.message);
+                });
+        }
+
+        function handleServiceChange() {
+            const service = document.getElementById('service').value;
+            const vehicleTypeGroup = document.getElementById('vehicleTypeGroup');
+            const fuelTypeGroup = document.getElementById('fuelTypeGroup');
+
+            vehicleTypeGroup.classList.add('hidden');
+            fuelTypeGroup.classList.add('hidden');
+
+            if (service === 'ft' || service === 'ba' || service === 'tr') {
+                vehicleTypeGroup.classList.remove('hidden');
+            } else if (service === 'del') {
+                fuelTypeGroup.classList.remove('hidden');
+            }
+
+            populateShops();
+        }
+
+        function populateShops() {
+            const service = document.getElementById('service').value;
+            const vehicleType = document.getElementById('vehicleType').value;
+            const locality = document.getElementById('locality').value;
+            const shopTypeSelect = document.getElementById('shopType');
+
+            // Fetch and filter shops based on service, vehicle type, and locality
+            const filteredShops = shops.filter(shop => {
+                return shop.services.includes(service) &&
+                    (vehicleType === '' || shop.vehicles.includes(vehicleType)) &&
+                    shop.locality.toLowerCase().includes(locality.toLowerCase());
+            });
+
+            shopTypeSelect.innerHTML = '<option value="" disabled selected>Select a shop</option>';
+
+            filteredShops.forEach(shop => {
+                const option = document.createElement('option');
+                option.value = shop.name;
+                option.textContent = `${shop.type.charAt(0).toUpperCase() + shop.type.slice(1)} - ${shop.name}`;
+                shopTypeSelect.appendChild(option);
+            });
+        }
+
+        document.getElementById('requestForm').addEventListener('submit', function (event) {
+            let valid = true;
+
+            const name = document.getElementById('name');
+            const nameError = document.getElementById('nameError');
+            if (!name.checkValidity()) {
+                nameError.classList.remove('hidden');
+                valid = false;
+            } else {
+                nameError.classList.add('hidden');
+            }
+
+            const mob = document.getElementById('mob');
+            const mobError = document.getElementById('mobError');
+            if (!mob.checkValidity()) {
+                mobError.classList.remove('hidden');
+                valid = false;
+            } else {
+                mobError.classList.add('hidden');
+            }
+
+            const email = document.getElementById('email');
+            const emailError = document.getElementById('emailError');
+            if (!email.checkValidity()) {
+                emailError.classList.remove('hidden');
+                valid = false;
+            } else {
+                emailError.classList.add('hidden');
+            }
+
+            if (!valid) {
+                event.preventDefault();
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateShops();
+        });
+    </script>
+</body>
+</html>
+
